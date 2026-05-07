@@ -10,4 +10,4 @@ The system is built around a hierarchical modeling framework. First, **Task-Awar
 
 This repository will include the implementation of DecoTremor, including smartphone inertial signal preprocessing, task-aware signal preparation, intra-task tremor modeling, inter-task aggregation, PD/ET classification, and Android-side ONNX deployment.
 
-**Coming soon.**
+
