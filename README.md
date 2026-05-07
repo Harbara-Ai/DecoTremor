@@ -1,13 +1,58 @@
-# DecoTremor: Smartphone-based Diagnostic Aid for Parkinson's Disease and Essential Tremor Differentiation
+# DecoTremor
 
-Official implementation for our paper:
+Reference implementation of DecoTremor, a smartphone-based diagnostic aid for PD/ET tremor differentiation using six-channel inertial signals.
 
-**DecoTremor: Smartphone-based Diagnostic Aid for Parkinson's Disease and Essential Tremor Differentiation**
+## Pipeline
 
-DecoTremor is a non-invasive smartphone-based tremor assessment system for assisting Parkinson's disease (PD) and essential tremor (ET) differentiation. It uses the built-in accelerometer and gyroscope of commodity smartphones to collect six-axis inertial signals during standard tremor examination tasks, including resting, postural holding, and finger-to-nose movement.
+```text
+six-channel IMU per task
+  [a_x, a_y, a_z, g_x, g_y, g_z]
+      -> resample to 100 Hz, 30 s
+      -> channel-wise standardization
+      -> task-aware augmentation during training
+      -> windowing: 29 x 200 x 6
+      -> channel-imposed fusion (CIF): 29 x 200 x 10
+      -> channel-wise learned gating (CLG): 29 x 200 x 10
+      -> 1D ResNet window encoder
+      -> 1-layer BiLSTM
+      -> task-conditioned attention pooling
+      -> explicit tremor-band frequency trend
+      -> inter-task aggregation
+      -> MLP classifier
+```
 
-The system is built around a hierarchical modeling framework. First, **Task-Aware Signal Preparation** improves the robustness of smartphone inertial signals through task-specific augmentation, channel-imposed fusion, and multi-channel representation construction. Second, **Intra-task Modeling** captures local oscillatory patterns, cross-window temporal evolution, and explicit frequency trends within each task. Third, **Inter-task Aggregation** explicitly models tremor response differences across task conditions to capture clinically meaningful cross-task tremor contrast.
+## Expected Data Layout
 
-This repository will include the implementation of DecoTremor, including smartphone inertial signal preprocessing, task-aware signal preparation, intra-task tremor modeling, inter-task aggregation, PD/ET classification, and Android-side ONNX deployment.
+```text
+data_root/
+  ET/
+    001/
+      resting.xls          # or rest/static
+      postural.xls         # or posture/posture1
+      finger_to_nose.xls   # or finger-to-nose/finger/motion/kinetic
+  PD/
+    001/
+      ...
+```
 
+Each task file must contain six IMU channels:
 
+```text
+a_x, a_y, a_z, g_x, g_y, g_z
+```
+
+The loader also recognizes common names such as `Linear Acceleration x (m/s^2)` and
+`Gyroscope x (rad/s)`. Files without gyroscope channels are rejected to preserve the
+six-channel input definition used by the model.
+
+## LOSO Training
+
+```powershell
+python .\scripts\train_decotremor.py --data-root E:\path\to\six_channel_data --labels ET PD --variant mobile
+```
+
+## Export Mobile ONNX
+
+```powershell
+python .\scripts\export_decotremor_onnx.py --data-root E:\path\to\six_channel_data --labels ET PD
+```
