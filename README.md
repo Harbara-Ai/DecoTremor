@@ -41,9 +41,7 @@ Each task file must contain six IMU channels:
 a_x, a_y, a_z, g_x, g_y, g_z
 ```
 
-The loader also recognizes common names such as `Linear Acceleration x (m/s^2)` and
-`Gyroscope x (rad/s)`. Files without gyroscope channels are rejected to preserve the
-six-channel input definition used by the model.
+
 
 ## LOSO Training
 
